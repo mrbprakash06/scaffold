@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@prisma/internals": "^6.8.2",
+    "change-case": "^5.4.4",
     "commander": "^14.0.2"
   }
 }

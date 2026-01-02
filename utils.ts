@@ -1,10 +1,3 @@
-export function toKebabCase(str: string): string {
-  return str
-    .replace(/([a-z])([A-Z])/g, "$1-$2")
-    .replace(/[\s_]+/g, "-")
-    .toLowerCase();
-}
-
 export function pluralize(str: string): string {
   if (str.endsWith("y")) {
     return str.slice(0, -1) + "ies";
@@ -13,10 +6,6 @@ export function pluralize(str: string): string {
     return str + "es";
   }
   return str + "s";
-}
-
-export function toPascalCase(str: string) {
-  return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
 export function mapTypeToZod(

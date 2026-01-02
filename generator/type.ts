@@ -1,7 +1,7 @@
-import { toPascalCase } from "../utils";
+import { pascalCase } from "change-case";
 
 export function generateTypes(ModelName: string, modelNames: string) {
-  const PascalModelNames = toPascalCase(modelNames);
+  const PascalModelNames = pascalCase(modelNames);
   const content = `import { z } from "zod";
 import { ${ModelName} } from "../../../../generated/prisma";
 import Page from "../../../shared/page";

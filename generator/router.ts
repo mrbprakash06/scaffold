@@ -1,11 +1,11 @@
-import { toPascalCase } from "../utils";
+import { pascalCase, sentenceCase } from "change-case";
 
 export function generateRouter(
   ModelName: string,
   modelName: string,
   modelNames: string
 ) {
-  const PascalModelNames = toPascalCase(modelNames);
+  const PascalModelNames = pascalCase(modelNames);
   const content = `import { Router } from "express";
 import validateBody from "../../../middleware/validate-body";
 import validateQuery from "../../../middleware/validate-query";
@@ -41,7 +41,9 @@ router.post(
 
       const ${modelName} = await create${ModelName}(dto);
       
-      res.json(new HttpResponse(true, "${ModelName} created", ${modelName}));
+      res.json(new HttpResponse(true, "${sentenceCase(
+        ModelName
+      )} created", ${modelName}));
     } catch (error) {
       next(error);
     }
@@ -57,7 +59,9 @@ router.get(
 
       const result = await get${PascalModelNames}(query);
 
-      res.json(new HttpResponse(true, "${PascalModelNames} fetched", result));
+      res.json(new HttpResponse(true, "${sentenceCase(
+        PascalModelNames
+      )} fetched", result));
     } catch (error) {
       next(error);
     }
@@ -70,7 +74,9 @@ router.get("/:${modelName}Id", async (req, res, next) => {
 
     const ${modelName} = await get${ModelName}(${modelName}Id);
 
-    res.json(new HttpResponse(true, "${ModelName} fetched", ${modelName}));
+    res.json(new HttpResponse(true, "${sentenceCase(
+      ModelName
+    )} fetched", ${modelName}));
   } catch (error) {
     next(error);
   }
@@ -86,7 +92,9 @@ router.patch(
 
       const ${modelName} = await update${ModelName}(${modelName}Id, dto);
 
-      res.json(new HttpResponse(true, "${ModelName} updated", ${modelName}));
+      res.json(new HttpResponse(true, "${sentenceCase(
+        ModelName
+      )} updated", ${modelName}));
     } catch (error) {
       next(error);
     }
@@ -99,7 +107,7 @@ router.delete("/:${modelName}Id", async (req, res, next) => {
 
     await delete${ModelName}(${modelName}Id);
 
-    res.json(new HttpResponse(true, "${ModelName} deleted"));
+    res.json(new HttpResponse(true, "${sentenceCase(ModelName)} deleted"));
   } catch (error) {
     next(error);
   }

@@ -1,4 +1,4 @@
-import { toPascalCase } from "../utils";
+import { noCase, pascalCase, sentenceCase } from "change-case";
 
 export function generateServices(
   model: any,
@@ -6,7 +6,7 @@ export function generateServices(
   modelName: string,
   modelNames: string
 ) {
-  const PascalModelNames = toPascalCase(modelNames);
+  const PascalModelNames = pascalCase(modelNames);
   const dbModelName = modelName;
 
   // Unique check logic
@@ -43,7 +43,6 @@ export function generateServices(
   if (relationFields.length > 0) {
     const checks = relationFields
       .map((f: any) => {
-        console.log(f);
         const fromField = f.relationFromFields[0];
         const targetModel = f.type;
         const targetModelGeneric =
@@ -56,7 +55,7 @@ export function generateServices(
           where: { id: dto.${fromField} },
         });
         if (!${targetModelGeneric}) {
-          throw new HttpException("Invalid ${fromField}", 400);
+          throw new HttpException("Invalid ${noCase(fromField)}", 400);
         }
       }
           `;
@@ -66,7 +65,7 @@ export function generateServices(
         where: { id: dto.${fromField} },
       });
       if (!${targetModelGeneric}) {
-        throw new HttpException("Invalid ${fromField}", 400);
+        throw new HttpException("Invalid ${noCase(fromField)}", 400);
       }
           `;
         }
@@ -127,7 +126,7 @@ export async function update${ModelName}(
   });
 
   if (!${modelName}) {
-    throw new HttpException("${ModelName} not found", 404);
+    throw new HttpException("${sentenceCase(ModelName)} not found", 404);
   }
 
   ${relationCheck}
@@ -179,7 +178,7 @@ export async function get${ModelName}(
   });
 
   if (!${modelName}) {
-    throw new HttpException("${ModelName} not found", 404);
+    throw new HttpException("${sentenceCase(ModelName)} not found", 404);
   }
 
   return ${modelName};

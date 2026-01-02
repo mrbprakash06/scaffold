@@ -1,4 +1,5 @@
-import { mapTypeToZod, toPascalCase } from "../utils";
+import { pascalCase } from "change-case";
+import { mapTypeToZod } from "../utils";
 
 export function generateSchemas(
   model: any,
@@ -41,7 +42,7 @@ export const update${ModelName}DtoSchema = z.object({
   ${updateFields}
 });
 
-export const get${toPascalCase(modelNames)}QuerySchema = z.object({
+export const get${pascalCase(modelNames)}QuerySchema = z.object({
   ${queryFields},
   sortBy: z.enum([${allScalarFields.flatMap((f: any) => [
     `"${f.name}"`,
