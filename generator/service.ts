@@ -90,6 +90,15 @@ export function generateServices(
     )
     .join("\n  ");
 
+  // Explicit field assignment logic
+  const scalarFields = model.fields.filter(
+    (f: any) => f.kind === "scalar" && !f.isGenerated
+  );
+
+  const fieldAssignments = scalarFields
+    .map((f: any) => `${f.name}: dto.${f.name},`)
+    .join("\n      ");
+
   const content = `import db from "../../../db";
 import HttpException from "../../../shared/exception";
 import { PaginationQuery } from "../../../shared/types";
@@ -111,7 +120,9 @@ export async function create${ModelName}(
   ${createCheck}
   ${relationCheck}
   const ${modelName} = await db.${dbModelName}.create({
-    data: dto,
+    data: {
+      ${fieldAssignments}
+    },
   });
 
   return ${modelName};
@@ -133,7 +144,9 @@ export async function update${ModelName}(
 
   const updated${ModelName} = await db.${dbModelName}.update({
     where: { id: ${modelName}Id },
-    data: dto,
+    data: {
+      ${fieldAssignments}
+    },
   });
 
   return updated${ModelName};
