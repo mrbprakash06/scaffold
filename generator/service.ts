@@ -24,7 +24,7 @@ export function generateServices(
   if (existing${f.name}) {
     throw new HttpException("${ModelName} exists", 409);
   }
-        `
+`
       )
       .join("\n");
     createCheck = checks;
@@ -50,24 +50,24 @@ export function generateServices(
 
         if (!f.isRequired) {
           return `
-      if(dto.${fromField}) {
-        const ${targetModelGeneric} = await db.${targetModelGeneric}.findFirst({
-          where: { id: dto.${fromField} },
-        });
-        if (!${targetModelGeneric}) {
-          throw new HttpException("Invalid ${noCase(fromField)}", 400);
-        }
-      }
-          `;
+  if (dto.${fromField}) {
+    const ${targetModelGeneric} = await db.${targetModelGeneric}.findFirst({
+      where: { id: dto.${fromField} },
+    });
+    if (!${targetModelGeneric}) {
+      throw new HttpException("Invalid ${noCase(fromField)}", 400);
+    }
+  }
+`;
         } else {
           return `
-      const ${targetModelGeneric} = await db.${targetModelGeneric}.findFirst({
-        where: { id: dto.${fromField} },
-      });
-      if (!${targetModelGeneric}) {
-        throw new HttpException("Invalid ${noCase(fromField)}", 400);
-      }
-          `;
+  const ${targetModelGeneric} = await db.${targetModelGeneric}.findFirst({
+    where: { id: dto.${fromField} },
+  });
+  if (!${targetModelGeneric}) {
+    throw new HttpException("Invalid ${noCase(fromField)}", 400);
+  }
+`;
         }
       })
       .join("\n");
@@ -80,15 +80,15 @@ export function generateServices(
   const filterLogic = allScalarFields
     .map(
       (f: any) => `
-    if(query.${f.name} !== undefined) {
-      options.where = {
-        ...options.where,
-        ${f.name}: query.${f.name},
-      }
+  if (query.${f.name} !== undefined) {
+    options.where = {
+      ...options.where,
+      ${f.name}: query.${f.name},
     }
-    `
+  }
+`
     )
-    .join("\n  ");
+    .join("\n");
 
   // Explicit field assignment logic
   const scalarFields = model.fields.filter(

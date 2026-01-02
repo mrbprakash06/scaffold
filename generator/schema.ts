@@ -12,15 +12,19 @@ export function generateSchemas(
 
   const createFields = scalarFields
     .map((f: any) => {
-      return `${f.name}: ${mapTypeToZod(f.type, !f.isRequired, !f.isRequired)}`;
+      return `  ${f.name}: ${mapTypeToZod(
+        f.type,
+        !f.isRequired,
+        !f.isRequired
+      )}`;
     })
-    .join(",\n  ");
+    .join(",\n");
 
   const updateFields = scalarFields
     .map((f: any) => {
-      return `${f.name}: ${mapTypeToZod(f.type, true, !f.isRequired)}`;
+      return `  ${f.name}: ${mapTypeToZod(f.type, true, !f.isRequired)}`;
     })
-    .join(",\n  ");
+    .join(",\n");
 
   const allScalarFields = model.fields.filter(
     (f: any) => f.kind === "scalar" && !f.isList
@@ -28,26 +32,27 @@ export function generateSchemas(
 
   const queryFields = allScalarFields
     .map((f: any) => {
-      return `${f.name}: ${mapTypeToZod(f.type, true, !f.isRequired, true)}`;
+      return `  ${f.name}: ${mapTypeToZod(f.type, true, !f.isRequired, true)}`;
     })
-    .join(",\n  ");
+    .join(",\n");
 
   const content = `import { z } from "zod";
 
 export const create${ModelName}DtoSchema = z.object({
-  ${createFields}
+${createFields}
 });
 
 export const update${ModelName}DtoSchema = z.object({
-  ${updateFields}
+${updateFields}
 });
 
 export const get${pascalCase(modelNames)}QuerySchema = z.object({
-  ${queryFields},
-  sortBy: z.enum([${allScalarFields.flatMap((f: any) => [
-    `"${f.name}"`,
-    `"-${f.name}"`,
-  ])}]).optional(),
+${queryFields},
+  sortBy: z.enum([
+    ${allScalarFields
+      .flatMap((f: any) => [`"${f.name}"`, `"-${f.name}"`])
+      .join(",\n    ")}
+  ]).optional(),
 });
 `;
 
