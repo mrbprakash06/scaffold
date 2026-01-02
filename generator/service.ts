@@ -30,6 +30,51 @@ export function generateServices(
     createCheck = checks;
   }
 
+  // Relation check logic
+  const relationFields = model.fields.filter(
+    (f: any) =>
+      f.kind === "object" &&
+      !f.isList &&
+      f.relationFromFields &&
+      f.relationFromFields.length > 0
+  );
+
+  let relationCheck = "";
+  if (relationFields.length > 0) {
+    const checks = relationFields
+      .map((f: any) => {
+        console.log(f);
+        const fromField = f.relationFromFields[0];
+        const targetModel = f.type;
+        const targetModelGeneric =
+          targetModel.charAt(0).toLowerCase() + targetModel.slice(1);
+
+        if (!f.isRequired) {
+          return `
+      if(dto.${fromField}) {
+        const ${targetModelGeneric} = await db.${targetModelGeneric}.findFirst({
+          where: { id: dto.${fromField} },
+        });
+        if (!${targetModelGeneric}) {
+          throw new HttpException("Invalid ${fromField}", 400);
+        }
+      }
+          `;
+        } else {
+          return `
+      const ${targetModelGeneric} = await db.${targetModelGeneric}.findFirst({
+        where: { id: dto.${fromField} },
+      });
+      if (!${targetModelGeneric}) {
+        throw new HttpException("Invalid ${fromField}", 400);
+      }
+          `;
+        }
+      })
+      .join("\n");
+    relationCheck = checks;
+  }
+
   const allScalarFields = model.fields.filter(
     (f: any) => f.kind === "scalar" && !f.isList
   );
@@ -65,6 +110,7 @@ export async function create${ModelName}(
   dto: Create${ModelName}Dto,
 ): Promise<Create${ModelName}ResponseDto> {
   ${createCheck}
+  ${relationCheck}
   const ${modelName} = await db.${dbModelName}.create({
     data: dto,
   });
@@ -83,6 +129,8 @@ export async function update${ModelName}(
   if (!${modelName}) {
     throw new HttpException("${ModelName} not found", 404);
   }
+
+  ${relationCheck}
 
   const updated${ModelName} = await db.${dbModelName}.update({
     where: { id: ${modelName}Id },
