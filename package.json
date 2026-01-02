@@ -1,0 +1,25 @@
+{
+  "name": "scaffold",
+  "version": "1.0.0",
+  "description": "scaffold",
+  "bin": {
+    "scaffold": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "link": "tsc && pnpm link"
+  },
+  "keywords": [],
+  "author": "Prakash",
+  "license": "ISC",
+  "packageManager": "pnpm@10.22.0",
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@prisma/internals": "^6.8.2",
+    "commander": "^14.0.2"
+  }
+}
