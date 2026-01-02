@@ -1,7 +1,7 @@
 import { getDMMF } from "@prisma/internals";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { kebabCase } from "change-case";
+import { camelCase, kebabCase } from "change-case";
 import { generateRouter } from "./generator/router";
 import { generateSchemas } from "./generator/schema";
 import { generateServices } from "./generator/service";
@@ -22,10 +22,10 @@ export default async function scaffold(modelArg: string, dir: string) {
   }
 
   // Naming conventions
-  const ModelName = model.name; // e.g. HumanResource
-  const modelName = ModelName.charAt(0).toLowerCase() + ModelName.slice(1); // humanResource
-  const modelNames = pluralize(modelName); // humanResources
-  const folderName = pluralize(kebabCase(ModelName)); // human-resources
+  const ModelName = model.name;
+  const modelName = camelCase(ModelName);
+  const modelNames = pluralize(modelName);
+  const folderName = kebabCase(ModelName);
 
   const targetDir = path.join(process.cwd(), dir, folderName);
 
